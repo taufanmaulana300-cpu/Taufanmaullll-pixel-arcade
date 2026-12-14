@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OPAN PIXEL ARCADE</title>
+<style>
+:root{--bg:#101629;--panel:#1b2540;--panel2:#263454;--ink:#f5f7ff;--muted:#aab6d4;--cyan:#55e6d0;--yellow:#ffd166;--pink:#ff77a8;--green:#8ee58b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#26375e 0,#101629 55%);color:var(--ink);font-family:system-ui,Arial,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer;border:0;color:#142039;background:var(--cyan);font-weight:800;padding:11px 15px;border-radius:10px;box-shadow:0 4px 0 #269d91;transition:.12s}button:active{transform:translateY(3px);box-shadow:0 1px 0 #269d91}button.secondary{background:#354568;color:white;box-shadow:0 4px 0 #202b45}button.gold{background:var(--yellow);box-shadow:0 4px 0 #bd8c28}
+.wrap{max-width:980px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.brand{font-weight:1000;letter-spacing:1px;font-size:clamp(21px,5vw,32px);color:var(--yellow);text-shadow:3px 3px #a14b77}
+.tag{color:var(--muted);font-size:12px}.profile{background:var(--panel);border:1px solid #405077;border-radius:15px;padding:12px;min-width:220px}.profileline{display:flex;justify-content:space-between;gap:8px;font-weight:800}.bar{height:10px;background:#0d1426;border-radius:20px;overflow:hidden;margin:9px 0 4px}.bar span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--cyan),#8ee58b);transition:.3s}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:12px 0}.stat{background:var(--panel);padding:11px;border-radius:12px;text-align:center;border:1px solid #354568}.stat b{display:block;font-size:20px;color:var(--yellow)}.stat small{color:var(--muted)}
+h2{font-size:20px;margin:20px 0 10px}.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}
+.tile{background:linear-gradient(145deg,#28395f,#1b2540);border:1px solid #45577f;border-radius:16px;padding:16px;text-align:center;min-height:145px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;box-shadow:0 5px 0 #0a1020}
+.tile .emoji{font-size:37px}.tile b{font-size:15px}.tile small{color:var(--muted)}
+.panel{background:var(--panel);border:1px solid #405077;border-radius:16px;padding:16px;margin-top:15px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.muted{color:var(--muted)}.hidden{display:none!important}
+#gameArea{min-height:220px;text-align:center}input{background:#0f1830;color:white;border:1px solid #50638b;border-radius:9px;padding:10px;width:100%;max-width:220px}
+.big{font-size:32px;font-weight:900;color:var(--yellow);margin:10px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(48px,75px));justify-content:center;gap:8px;margin:16px auto}
+.card{height:68px;background:#354568;color:white;font-size:25px;border-radius:10px;box-shadow:0 4px #17213a}.card.open{background:#e9f1ff;color:#17213a}
+canvas{max-width:100%;background:#0b1222;border:3px solid #52648a;border-radius:8px;image-rendering:pixelated}
+.pad{display:grid;grid-template-columns:repeat(3,52px);gap:5px;justify-content:center;margin:10px}.pad button{padding:10px}
+.dungeon{display:grid;grid-template-columns:repeat(7,35px);gap:4px;justify-content:center;margin:12px}.cell{height:35px;border-radius:5px;background:#354568;display:grid;place-items:center;font-size:19px}
+ol{padding-left:25px}li{padding:7px;border-bottom:1px solid #354568}li.me{color:var(--yellow);font-weight:900}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+</style>
+</head><body><main class="wrap">
+<header class="top"><div><div class="brand">🎮 OPAN PIXEL ARCADE</div><div class="tag">MAIN • MENANG • NAIK LEVEL</div></div>
+<div class="profile"><div class="profileline"><span id="playerName">PLAYER OPAN</span><span id="levelText">LV. 1</span></div><div class="bar"><span id="xpBar"></span></div><div class="profileline tag"><span id="xpText">0 / 100 XP</span><span>⭐ <b id="coins">0</b></span></div></div></header>
+<section class="stats"><div class="stat"><b id="wins">0</b><small>Kemenangan</small></div><div class="stat"><b id="played">0</b><small>Game dimainkan</small></div><div class="stat"><b id="totalXp">0</b><small>Total XP</small></div></section>
+<section id="home"><div class="row"><h2>🕹️ Pilih permainan</h2><button class="gold" onclick="showBoard()">🏆 Leaderboard</button></div>
+<div class="games">
+<button class="tile" onclick="startGame('guess')"><span class="emoji">🔢</span><b>Tebak Angka</b><small>Tebak angka 1–100</small></button>
+<button class="tile" onclick="startGame('memory')"><span class="emoji">🃏</span><b>Memory Card</b><small>Cari semua pasangan</small></button>
+<button class="tile"onclick="startGame('snake')"><span class="emoji">🐍</span><b>Pixel Snake</b><small>Kumpulkan 10 buah</small></button>
+<button class="tile" onclick="startGame('tictactoe')"><span class="emoji">⭕</span><b>Tic Tac Toe</b><small>Lawan komputer</small></button>
+<button class="tile" onclick="startGame('dungeon')"><span class="emoji">⚔️</span><b>Mini Dungeon</b><small>Ambil gem dan keluar</small></button>
+<button class="tile" onclick="startGame('breakout')"><span class="emoji">🧱</span><b>Brick Breaker</b><small>Hancurkan balok</small></button>
+<button class="tile" onclick="startGame('mole')"><span class="emoji">🔨</span><b>Whack-a-Mole</b><small>Pukul tikus cepat</small></button>
+<button class="tile" onclick="startGame('rps')"><span class="emoji">✊</span><b>Batu Gunting Kertas</b><small>Best of 5</small></button>
+<button class="tile" onclick="startGame('quiz')"><span class="emoji">🧠</span><b>Quiz Master</b><small>5 pertanyaan seru</small></button>
+<button class="tile" onclick="startGame('adventure')"><span class="emoji">🏃</span><b>Opan Super Adventure</b><small>Petualangan 5 level</small></button>
+</div><div class="panel"><div class="row"><div><b>🎯 Misi pemain</b><div class="muted">Menangkan game untuk mendapatkan XP dan naik level.</div></div><button class="secondary" onclick="renamePlayer()">Ubah nama</button></div></div>
+<div class="panel"><div class="row"><div><b>🎁 Daily Rewards</b><div class="muted">Ambil hadiah harian: +25 XP dan +50 koin.</div></div><button class="gold" id="dailyBtn" onclick="claimDaily()">Klaim hadiah</button></div><p class="tag" id="dailyStatus"></p></div>
+<div class="panel"><b>🧑‍🚀 Pilih karakter Pixel</b><p class="muted">Karakter pilihanmu akan tampil di profil dan saat menjelajah dungeon.</p><div class="games" style="grid-template-columns:repeat(4,1fr)">
+<button class="tile"onclick="chooseCharacter('🧙')"><span class="emoji">🧙</span><b>Penyihir</b></button>
+<button class="tile" onclick="chooseCharacter('🛡️')"><span class="emoji">🛡️</span><b>Ksatria</b></button>
+<button class="tile" onclick="chooseCharacter('🤖')"><span class="emoji">🤖</span><b>Robot</b></button>
+<button class="tile" onclick="chooseCharacter('🟢')"><span class="emoji">🟢</span><b>Slime</b></button>
+</div><p class="tag" id="characterStatus"></p></div>
+</section>
+<section id="board" class="panel hidden"><div class="row"><h2>🏆 Leaderboard lokal</h2><button class="secondary" onclick="goHome()">Kembali</button></div><p class="muted">Peringkat berdasarkan total XP di perangkat ini.</p><ol id="leaderList"></ol><button class="secondary" onclick="resetBoard()">Reset leaderboard</button></section>
+<section id="game" class="panel hidden"><div class="row"><h2 id="gameTitle">Game</h2><button class="secondary" onclick="goHome()">⌂ Menu utama</button></div><div id="gameArea"></div><div id="gameMessage" class="muted"></div></section>
+<footer>OPAN PIXEL ARCADE • Progress tersimpan otomatis di perangkat ini</footer>
+</main>
+<script>const $=id=>document.getElementById(id);
+let data=JSON.parse(localStorage.getItem('opanArcadeSave')||'null')||{name:'PLAYER OPAN',level:1,xp:0,totalXp:0,coins:0,wins:0,played:0};
+data.character=data.character||'🧙';data.lastDaily=data.lastDaily||'';
+let current='',secret=0,moves=0,first=null,lock=false,matched=0,snake=[],dir={x:1,y:0},food={},snakeTimer=null,board=Array(9).fill(''),dungeonPos=8,gem=false;
+let extraTimer=null,brickState=null,moleRound=0,moleHits=0,rpsPlayer=0,rpsCpu=0,quizIndex=0,quizScore=0;
+let adv=null,advKeys={left:false,right:false,jump:false};
+function save(){localStorage.setItem('opanArcadeSave',JSON.stringify(data));render()}
+function xpNeed(){return data.level*100}
+function render(){ $('playerName').textContent=data.character+' '+data.name;$('levelText').textContent='LV. '+data.level;$('xpText').textContent=data.xp+' / '+xpNeed()+' XP';$('xpBar').style.width=(data.xp/xpNeed()*100)+'%';$('coins').textContent=data.coins;$('wins').textContent=data.wins;$('played').textContent=data.played;$('totalXp').textContent=data.totalXp}
+function reward(xp,coins)function reward(xp,coins){data.xp+=xp;data.totalXp+=xp;data.coins+=coins;data.wins++;while(data.xp>=xpNeed()){data.xp-=xpNeed();data.level++;alert('🎉 LEVEL UP! Sekarang level '+data.level+'!')}save()}
+function finish(won,xp,coins,msg){if(won){$('gameMessage').textContent=msg+' • +'+xp+' XP • +'+coins+' koin';reward(xp,coins)}else{$('gameMessage').textContent=msg;save()}}
+function startGame(name){current=name;$('home').classList.add('hidden');$('board').classList.add('hidden');$('game').classList.remove('hidden');$('gameMessage').textContent='';data.played++;save();clearInterval(snakeTimer);clearInterval(extraTimer);extraTimer=null;
+const titles={guess:'🔢 Tebak Angka',memory:'🃏 Memory Card',snake:'🐍 Pixel Snake',tictactoe:'⭕ Tic Tac Toe',dungeon:'⚔️ Mini Dungeon',breakout:'🧱 Brick Breaker',mole:'🔨 Whack-a-Mole',rps:'✊ Batu Gunting Kertas',quiz:'🧠 Quiz Master',adventure:'🏃 Opan Super Adventure'};$('gameTitle').textContent=titles[name];
+if(name==='guess')guessGame();if(name==='memory')memoryGame();if(name==='snake')snakeGame();if(name==='tictactoe')ticGame();if(name==='dungeon')dungeonGame();if(name==='breakout')breakoutGame();if(name==='mole')moleGame();if(name==='rps')rpsGame();if(name==='quiz')quizGame();if(name==='adventure')adventureGame()}function goHome(){clearInterval(snakeTimer);clearInterval(extraTimer);$('game').classList.add('hidden');$('board').classList.add('hidden');$('home').classList.remove('hidden');render()}
+function showBoard(){$('home').classList.add('hidden');$('game').classList.add('hidden');$('board').classList.remove('hidden');let scores=JSON.parse(localStorage.getItem('opanArcadeBoard')||'[]');scores=scores.filter(x=>x.name!==data.name);scores.push({name:data.name,xp:data.totalXp,level:data.level});scores.sort((a,b)=>b.xp-a.xp);localStorage.setItem('opanArcadeBoard',JSON.stringify(scores.slice(0,10)));$('leaderList').innerHTML=scores.slice(0,10).map((x,i)=>`<li class="${x.name===data.name?'me':''}">${i+1}. ${esc(x.name)} — Level ${x.level} — ${x.xp} XP</li>`).join('')}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function resetBoard(){if(confirm('Hapus daftar leaderboard lokal?')){localStorage.removeItem('opanArcadeBoard');showBoard()}}function renamePlayer(){let n=prompt('Masukkan nama pemain:',data.name);if(n&&n.trim()){data.name=n.trim().slice(0,18);save()}}
+function todayKey(){let d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function updateDaily(){let claimed=data.lastDaily===todayKey();$('dailyBtn').disabled=claimed;$('dailyBtn').textContent=claimed?'Sudah diklaim':'Klaim hadiah';$('dailyStatus').textContent=claimed?'Hadiah hari ini sudah kamu ambil. Kembali besok!':'Hadiah tersedia hari ini.'}
+function claimDaily(){if(data.lastDaily===todayKey()){updateDaily();return}data.lastDaily=todayKey();data.xp+=25;data.totalXp+=25;data.coins+=50;while(data.xp>=xpNeed()){data.xp-=xpNeed();data.level++;alert('🎉 LEVEL UP! Sekarang level '+data.level+'!')}save();updateDaily();$('dailyStatus').textContent='🎉 Hadiah berhasil diklaim: +25 XP dan +50 koin!'}
+function chooseCharacter(ch){data.character=ch;save();$('characterStatus').textContent='Karakter aktif: '+ch;drawDungeonIfActive()}
+function drawDungeonIfActive(){if(current==='dungeon'&&!$('game').classList.contains('hidden'))drawDungeon()}function guessGame(){secret=Math.floor(Math.random()*100)+1;moves=0;$('gameArea').innerHTML=`<p>Tebak angka rahasia dari <b>1 sampai 100</b>.</p><input id="guessInput" type="number" min="1" max="100" placeholder="Masukkan angka"><p><button onclick="checkGuess()">TEBAK!</button></p><div class="big" id="guessHint">❔</div><p class="muted">Setiap kemenangan: +100 XP, +10 koin</p>`}
+function checkGuess(){let n=Number($('guessInput').value);if(!n||n<1||n>100){$('guessHint').textContent='Masukkan angka 1–100';return}moves++;if(n===secret){$('guessHint').textContent='🎉 BENAR! '+moves+' percobaan';finish(true,100,10,'Kamu berhasil menebak!')}else $('guessHint').textContent=n<secret?'⬆️ Terlalu kecil!':'⬇️ Terlalu besar!'}
+function memoryGame(){let a=['🍒','🍋','🍇','🍉','⭐','💎'];let deck=[...a,...a].sort(()=>Math.random()-.5);first=null;lock=false;matched=0;moves=0;$('gameArea').innerHTML='<p>Cocokkan semua 6 pasangan kartu.</p><div class="cards" id="cards"></div><p>Gerakan: <b id="moves">0</b> • Pasangan: <b id="pairs">0</b>/6</p>';deck.forEach((v,i)=>{let b=document.createElement('button');b.className='card';b.textContent='?';b.onclick=()=>flip(b,v);$('cards').appendChild(b)})}
+function flip(el,val){if(lock||el.classList.contains('open')||el.dataset.done)return;el.classList.add('open');el.textContent=val;if(!first){first={el,val};return}moves++;$('moves').textContent=moves;if(first.val===val){first.el.dataset.done='1';el.dataset.done='1';matched++;$('pairs').textContent=matched;first=null;if(matched===6)finish(true,150,20,'Semua pasangan ditemukan!')}else{lock=true;let old=first;first=null;setTimeout(()=>{old.el.classList.remove('open');old.el.textContent='?';el.classList.remove('open');el.textContent='?';lock=false},650)}}function snakeGame(){snake=[{x:7,y:7},{x:6,y:7},{x:5,y:7}];dir={x:1,y:0};food={x:Math.floor(Math.random()*14),y:Math.floor(Math.random()*14)};let score=0;$('gameArea').innerHTML='<p>Makan 10 buah. Gunakan tombol arah.</p><canvas id="snakeCanvas" width="280" height="280"></canvas><div class="pad"><span></span><button onclick="setDir(0,-1)">⬆️</button><span></span><button onclick="setDir(-1,0)">⬅️</button><button onclick="setDir(0,1)">⬇️</button><button onclick="setDir(1,0)">➡️</button></div><p>Buah: <b id="snakeScore">0</b>/10</p>';let c=$('snakeCanvas').getContext('2d');function tick(){let h={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(h.x<0||h.y<0||h.x>=14||h.y>=14||snake.some(p=>p.x===h.x&&p.y===h.y)){clearInterval(snakeTimer);$('gameMessage').textContent='💥 Game over! Coba lagi.';return}snake.unshift(h);if(h.x===food.x&&h.y===food.y){score++;$('snakeScore').textContent=score;food={x:Math.floor(Math.random()*14),y:Math.floor(Math.random()*14)};if(score>=10){clearInterval(snakeTimer);finish(true,200,25,'Snake berhasil!');}}else snake.pop();c.clearRect(0,0,280,280);c.fillStyle='#ffcf66';c.fillRect(food.x*20+2,food.y*20+2,16,16);snake.forEach((p,i)=>{c.fillStyle=i?'#55e6d0':'#8ee58b';c.fillRect(p.x*20+1,p.y*20+1,18,18)})}tick();snakeTimer=setInterval(tick,160)}
+function setDir(x,y){if(x!==-dir.x||y!==-dir.y)dir={x,y}}document.addEventListener('keydown',e=>{if(current==='adventure'){if(['ArrowLeft','a','A'].includes(e.key))advKeys.left=true;if(['ArrowRight','d','D'].includes(e.key))advKeys.right=true;if(['ArrowUp',' ','w','W'].includes(e.key))advKeys.jump=true}
+if(current==='breakout'){if(e.key==='ArrowLeft')movePaddle(-1);if(e.key==='ArrowRight')movePaddle(1)}if(current==='snake'){if(e.key==='ArrowUp')setDir(0,-1);if(e.key==='ArrowDown')setDir(0,1);if(e.key==='ArrowLeft')setDir(-1,0);if(e.key==='ArrowRight')setDir(1,0)}});
+function ticGame(){board=Array(9).fill('');$('gameArea').innerHTML='<p>Kamu X • Komputer O</p><div id="tic" style="display:grid;grid-template-columns:repeat(3,75px);gap:6px;justify-content:center"></div><button class="secondary" onclick="ticGame()">Main ulang</button>';board.forEach((_,i)=>{let b=document.createElement('button');b.className='card';b.style.height='75px';b.onclick=()=>ticMove(i);$('tic').appendChild(b)})}
+function winner(b){for(let [a,c,d] of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(b[a]&&b[a]===b[c]&&b[a]===b[d])return b[a];return b.every(Boolean)?'draw':null}
+function ticMove(i){if(board[i]||winner(board))return;board[i]='X';drawTic();if(winner(board)){let w=winner(board);finish(w==='X',120,15,w==='X'?'Kamu menang!':'Seri!');return}let empty=board.map((v,i)=>v?null:i).filter(v=>v!==null);board[empty[Math.floor(Math.random()*empty.length)]]='O';drawTic();if(winner(board)){let w=winner(board);finish(false,0,0,w==='O'?'Komputer menang.':'Seri!')}}
+function drawTic(){[...$('tic').children].forEach((b,i)=>b.textContent=board[i])}document.addEventListener('keyup',e=>{if(current==='adventure'){if(['ArrowLeft','a','A'].includes(e.key))advKeys.left=false;if(['ArrowRight','d','D'].includes(e.key))advKeys.right=false;if(['ArrowUp',' ','w','W'].includes(e.key))advKeys.jump=false}});
+function breakoutGame(){
+ $('gameArea').innerHTML='<p>Gerakkan papan untuk memantulkan bola dan hancurkan semua balok!</p><canvas id="brickCanvas" width="300" height="260"></canvas><div class="row" style="justify-content:center;margin:10px"><button onclick="movePaddle(-1)">⬅️ Kiri</button><button onclick="movePaddle(1)">Kanan ➡️</button></div><p>Balok tersisa: <b id="brickLeft">18</b></p>';
+ let c=$('brickCanvas').getContext('2d');brickState={x:150,y:220,dx:2.2,dy:-2.4,paddle:120,bricks:[],left:18,over:false};
+ for(let r=0;r<3;r++)for(let col=0;col<6;col++)brickState.bricks.push({x:8+col*48,y:18+r*23,alive:true});
+ function frame(){let g=brickState;if(!g||g.over)return;g.x+=g.dx;g.y+=g.dy;
+ if(g.x<7||g.x>293)g.dx*=-1;if(g.y<7)g.dy=Math.abs(g.dy);
+ if(g.y>226&&g.y<239&&g.x>g.paddle&&g.x<g.paddle+60)g.dy=-Math.abs(g.dy);
+ g.bricks.forEach(b=>{if(b.alive&&g.x>b.x&&g.x<b.x+40&&g.y>b.y&&g.y<b.y+14){b.alive=false;g.left--;g.dy*=-1;$('brickLeft').textContent=g.left}});
+ c.clearRect(0,0,300,260);g.bricks.forEach(b=>{if(b.alive){c.fillStyle='#ff77a8';c.fillRect(b.x,b.y,40,14)}});c.fillStyle='#55e6d0';c.fillRect(g.paddle,240,60,9);c.fillStyle='#ffd166';c.beginPath();c.arc(g.x,g.y,6,0,Math.PI*2);c.fill();
+ if(g.left===0){g.over=true;clearInterval(extraTimer);finish(true,220,30,'Semua balok hancur!');}
+ else if(g.y>260){g.over=true;clearInterval(extraTimer);$('gameMessage').textContent='Bola jatuh! Coba lagi.';}
+ }
+ extraTimer=setInterval(frame,16);
+}
+function movePaddle(n){if(brickState&&!brickState.over)brickState.paddle=Math.max(0,Math.min(240,brickState.paddle+n*22))}
+function moleGame(){
+ moleRound=0;moleHits=0;
+ $('gameArea').innerHTML='<p>Tekan tikus yang muncul! Selesaikan 10 ronde.</p><div class="games" id="moleGrid" style="grid-template-columns:repeat(3,1fr)"></div><p>Berhasil dipukul: <b id="moleHits">0</b>/10</p>';
+ for(let i=0;i<9;i++){let b=document.createElement('button');b.className='tile';b.style.minHeight='75px';b.textContent='🕳️';b.onclick=()=>hitMole(i);$('moleGrid').appendChild(b)}
+ nextMole();
+}
+function nextMole(){let cells=[...$('moleGrid').children];cells.forEach(b=>{b.textContent='🕳️';b.disabled=false});if(moleRound>=10){finish(moleHits>=7,180,20,'Selesai! Kamu memukul '+moleHits+' tikus.');return}
+ let active=Math.floor(Math.random()*9);cells[active].textContent='🐹';cells[active].dataset.active='1';moleRound++;clearTimeout(extraTimer);extraTimer=setTimeout(()=>{cells.forEach(b=>{b.textContent='🕳️';b.dataset.active='0'});nextMole()},1100);
+}
+function hitMole(i){let b=$('moleGrid').children[i];if(b.dataset.active!=='1')return;b.dataset.active='0';moleHits++;$('moleHits').textContent=moleHits;clearTimeout(extraTimer);nextMole()}
+function rpsGame(){rpsPlayer=0;rpsCpu=0;showRps()}
+function showRps(){ $('gameArea').innerHTML='<p>Menang 3 ronde duluan!</p><div class="big">'+rpsPlayer+' : '+rpsCpu+'</div><div class="games" style="grid-template-columns:repeat(3,1fr)"><button class="tile" onclick="playRps(0)"><span class="emoji">✊</span><b>Batu</b></button><button class="tile" onclick="playRps(1)"><span class="emoji">✋</span><b>Kertas</b></button><button class="tile" onclick="playRps(2)"><span class="emoji">✌️</span><b>Gunting</b></button></div><p id="rpsResult" class="muted">Pilih gerakanmu!</p>'}function playRps(p){if(rpsPlayer>=3||rpsCpu>=3)return;let c=Math.floor(Math.random()*3),names=['Batu','Kertas','Gunting'];let result=p===c?'Seri':(p-c+3)%3===1?'Kamu menang ronde!':'Komputer menang ronde!';if(result==='Kamu menang ronde!')rpsPlayer++;if(result==='Komputer menang ronde!')rpsCpu++;$('rpsResult').textContent='Kamu: '+names[p]+' • Komputer: '+names[c]+' — '+result;let done=rpsPlayer===3||rpsCpu===3;if(done){$('gameArea').querySelectorAll('button').forEach(b=>b.disabled=true);finish(rpsPlayer===3,160,20,rpsPlayer===3?'Kamu menang pertandingan!':'Komputer memenangkan pertandingan.')}else{$('gameArea').querySelector('.big').textContent=rpsPlayer+' : '+rpsCpu}}
+const quizQuestions=[
+ ['Bahasa untuk membuat halaman web?',['HTML','Excel','Photoshop'],0],
+ ['Perangkat untuk menghubungkan jaringan?',['Speaker','Router','Scanner'],1],
+ ['Hasil dari 8 × 7 adalah?',['54','56','64'],1],
+ ['Kepanjangan CPU adalah?',['Central Processing Unit','Computer Personal User','Control Program Unit'],0],
+ ['Warna campuran biru dan kuning?',['Ungu','Hijau','Merah'],1]
+];function quizGame(){quizIndex=0;quizScore=0;showQuiz()}
+function showQuiz(){if(quizIndex>=quizQuestions.length){finish(quizScore>=3,200,25,'Quiz selesai! Skor '+quizScore+'/5.');$('gameArea').innerHTML+='<p><button onclick="quizGame()">Main lagi</button></p>';return}
+ let q=quizQuestions[quizIndex];$('gameArea').innerHTML='<p>Pertanyaan '+(quizIndex+1)+' dari 5</p><h3>'+q[0]+'</h3><div class="games" style="grid-template-columns:1fr">'+q[1].map((v,i)=>`<button class="secondary" onclick="answerQuiz(${i})">${v}</button>`).join('')+'</div><p>Skor: '+quizScore+'</p>'}
+function answerQuiz(n){if(n===quizQuestions[quizIndex][2])quizScore++;quizIndex++;showQuiz()}
+const advLayouts=[
+ {plats:[[230,280,100],[420,235,110],[650,285,120],[850,225,110],[1100,275,130],[1370,220,120],[1630,275,130],[1900,235,120]],coins:[260,300,450,480,690,720,890,920,1150,1180,1410,1440,1670,1700,1940,1970],enemies:[500,950,1500,1800]},
+ {plats:[[180,270,110],[390,220,100],[600,170,100],[820,270,130],[1080,210,110],[1320,160,100],[1550,260,140],[1810,205,120]],coins:[210,240,420,450,630,660,850,880,1110,1140,1350,1380,1590,1620,1850,1880],enemies:[450,900,1200,1700]},
+ {plats:[[220,250,100],[430,190,100],[660,130,100],[880,250,120],[1110,190,100],[1340,130,110],[1580,250,130],[1840,190,120]],coins:[250,280,460,490,690,720,920,950,1140,1170,1380,1410,1620,1650,1880,1910],enemies:[520,980,1450,1780]},
+ {plats:[[180,285,100],[380,225,100],[590,165,100],[800,105,100],[1030,270,120],[1280,205,110],[1510,140,110],[1760,265,140],[1980,200,120]],coins:[210,240,410,440,620,650,830,860,1070,1100,1320,1350,1550,1580,1800,1830,2020],enemies:[470,900,1190,1670,1900]},
+ {plats:[[200,260,100],[410,200,100],[620,140,100],[840,260,120],[1080,200,110],[1310,140,100],[1540,260,120],[1780,200,110],[1990,145,130]],coins:[230,260,440,470,650,680,880,910,1110,1140,1340,1370,1570,1600,1810,1840,2030,2060],enemies:[480,930,1200,1650,1920]}
+];
+function adventureGame(){
+adv={level:1,x:45,y:250,vx:0,vy:0,w:25,h:32,ground:false,cam:0,coins:0,lives:3,world:2200,platforms:[],coinList:[],enemies:[],finished:false,invuln:0};
+ advKeys={left:false,right:false,jump:false};loadAdvLevel();
+ $('gameArea').innerHTML=`<p>🏃 Bergerak, lompat, kumpulkan koin dan capai bendera! Hindari monster.</p>
+ <canvas id="advCanvas" width="720" height="360" style="width:100%;max-width:720px;touch-action:none"></canvas>
+ <div class="row" style="justify-content:center;margin:10px"><button id="advLeft" class="secondary">⬅️</button><button id="advJump" class="gold">⬆️ LOMPAT</button><button id="advRight" class="secondary">➡️</button></div>
+ <p>Level: <b id="advLevel">1</b>/5 • Koin: <b id="advCoins">0</b> • Nyawa: <b id="advLives">❤️❤️❤️</b></p>
+ <p class="muted">HP: tombol di layar atau tombol panah / A-D dan spasi.</p>`;
+ const hold=(id,key)=>{let el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();advKeys[key]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,()=>advKeys[key]=false))};hold('advLeft','left');hold('advRight','right');hold('advJump','jump');
+ drawAdventure();clearInterval(extraTimer);extraTimer=setInterval(tickAdventure,30);
+}
+function loadAdvLevel(){
+ let L=advLayouts[adv.level-1];adv.x=45;adv.y=250;adv.vx=0;adv.vy=0;adv.cam=0;adv.ground=false;adv.finished=false;
+ adv.platforms=L.plats.map(a=>({x:a[0],y:a[1],w:a[2],h:14}));
+ adv.coinList=L.coins.map(x=>({x,y:Math.min(adv.platforms.find(p=>x>=p.x-10&&x<=p.x+p.w+10)?.y-25||285,300),got:false}));
+ adv.enemies=L.enemies.map(x=>({x,y:318,w:27,h:24,alive:true,dir:1,min:x-45,max:x+45}));
+ $('advLevel').textContent=adv.level;$('advCoins').textContent=adv.coins;$('advLives').textContent='❤️'.repeat(adv.lives);
+}
+function tickAdventure(){
+ if(!adv||adv.finished)return;
+ let p=adv,oldY=p.y;
+ p.vx=advKeys.left?-3.3:advKeys.right?3.3:0;p.x=Math.max(0,Math.min(p.world-p.w,p.x+p.vx));
+ if(advKeys.jump&&p.ground){p.vy=-10.5;p.ground=false}p.vy=Math.min(10,p.vy+.48);p.y+=p.vy;p.ground=false;
+ if(p.y+p.h>=330){p.y=330-p.h;p.vy=0;p.ground=true}p.platforms.forEach(q=>{if(p.vy>=0&&oldY+p.h<=q.y+5&&p.y+p.h>=q.y&&p.x+p.w>q.x&&p.x<q.x+q.w){p.y=q.y-p.h;p.vy=0;p.ground=true}});
+ p.coinList.forEach(c=>{if(!c.got&&Math.abs((p.x+p.w/2)-c.x)<19&&Math.abs((p.y+p.h/2)-c.y)<24){c.got=true;p.coins++;$('advCoins').textContent=p.coins}});
+ p.enemies.forEach(e=>{if(!e.alive)return;e.x+=e.dir*1.1;if(e.x<e.min||e.x>e.max)e.dir*=-1;
+ let hit=p.x<e.x+e.w&&p.x+p.w>e.x&&p.y<e.y+e.h&&p.y+p.h>e.y;
+ if(hit&&p.vy>1&&oldY+p.h<=e.y+8){e.alive=false;p.vy=-7}
+ else if(hit&&p.invuln<=0){p.lives--;p.invuln=55;$('advLives').textContent='❤️'.repeat(p.lives);p.x=Math.max(35,p.x-65);p.y=230;p.vy=0;if(p.lives<=0){p.finished=true;clearInterval(extraTimer);$('gameMessage').textContent='💔 Game over! Koin terkumpul: '+p.coins+'. Coba lagi dari menu.';return}}
+ });
+ if(p.invuln>0)p.invuln--;
+ p.cam=Math.max(0,Math.min(p.world-720,p.x-260));
+ if(p.x>p.world-90){if(p.level<5){p.level++;loadAdvLevel();$('gameMessage').textContent='🏁 Level selesai! Lanjut ke level '+p.level;}else{p.finished=true;clearInterval(extraTimer);finish(true,300+p.coins*2,40+p.coins,'Kamu menamatkan 5 level! Total koin petualangan: '+p.coins);return}}
+ drawAdventure();
+}
+function drawAdventure(){
+ let c=$('advCanvas').getContext('2d'),p=adv,cam=p.cam;c.clearRect(0,0,720,360);
+ let sky=c.createLinearGradient(0,0,0,360);sky.addColorStop(0,'#72c9ff');sky.addColorStop(1,'#d7f5ff');c.fillStyle=sky;c.fillRect(0,0,720,360);
+ c.fillStyle='#a5df91';for(let i=0;i<8;i++){let x=((i*170-cam*.25)%900+900)%900;c.beginPath();c.arc(x,290,55,Math.PI,0);c.fill()}
+ c.fillStyle='#69bd65';c.fillRect(-cam,330,p.world,30);
+ c.fillStyle='#39894e';c.fillRect(-cam,330,p.world,7);
+ p.platforms.forEach(q=>{let x=q.x-cam;if(x>-150&&x<750){c.fillStyle='#9b633e';c.fillRect(x,q.y,q.w,q.h);c.fillStyle='#64c95c';c.fillRect(x,q.y,q.w,5)}});
+ p.coinList.forEach(a=>{if(!a.got){let x=a.x-cam;c.fillStyle='#ffd34e';c.beginPath();c.arc(x,a.y,8,0,Math.PI*2);c.fill();c.fillStyle='#fff1a8';c.fillRect(x-2,a.y-5,3,10)}});
+ p.enemies.forEach(e=>{if(e.alive){let x=e.x-cam;c.fillStyle='#8d4ac4';c.fillRect(x,e.y,e.w,e.h);c.fillStyle='white';c.fillRect(x+5,e.y+6,5,6);c.fillRect(x+17,e.y+6,5,6);c.fillStyle='#222';c.fillRect(x+7,e.y+8,2,3);c.fillRect(x+19,e.y+8,2,3)}});
+ c.fillStyle='#654321';c.fillRect(p.world-45-cam,275,5,55);c.fillStyle='#ff6f91';c.beginPath();c.moveTo(p.world-40-cam,275);c.lineTo(p.world-5-cam,288);c.lineTo(p.world-40-cam,300);c.fill();if(p.invuln%8<4)c.globalAlpha=.45;c.fillStyle='#ffcf70';c.fillRect(p.x-cam,p.y,p.w,p.h);c.fillStyle='#27344f';c.fillRect(p.x-cam+5,p.y+8,4,5);c.fillRect(p.x-cam+16,p.y+8,4,5);c.fillStyle='#e85b68';c.fillRect(p.x-cam+3,p.y+23,20,7);c.globalAlpha=1;
+ c.fillStyle='#25334b';c.font='bold 13px system-ui';c.fillText('LEVEL '+p.level,12,20);
+  }function dungeonGame(){dungeonPos=8;gem=false;drawDungeon()}
+function drawDungeon(){$('gameArea').innerHTML='<p>Ambil 💎 lalu menuju 🚪. Gerakkan pemain 🧙.</p><div class="dungeon" id="dungeon"></div><div class="pad"><span></span><button onclick="moveDungeon(0,-1)">⬆️</button><span></span><button onclick="moveDungeon(-1,0)">⬅️</button><button onclick="moveDungeon(0,1)">⬇️</button><button onclick="moveDungeon(1,0)">➡️</button></div><p>Gem: '+(gem?'✅':'❌')+'</p>';for(let i=0;i<49;i++){let d=document.createElement('div');d.className='cell';d.textContent=i===dungeonPos?data.character:i===40?'🚪':i===24&&!gem?'💎':([10,11,12,19,26,33].includes(i)?'🪨':'');$('dungeon').appendChild(d)}}
+function moveDungeon(dx,dy){let x=dungeonPos%7+dx,y=Math.floor(dungeonPos/7)+dy;if(x<0||x>6||y<0||y>6)return;dungeonPos=y*7+x;if(dungeonPos===24)gem=true;if(dungeonPos===40){if(gem){finish(true,180,30,'Dungeon ditaklukkan!');}else $('gameMessage').textContent='Cari 💎 dulu!'}drawDungeon()}
+render();updateDaily();
+</script></body></html>
