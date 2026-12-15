@@ -63,7 +63,7 @@ let adv=null,advKeys={left:false,right:false,jump:false};
 function save(){localStorage.setItem('opanArcadeSave',JSON.stringify(data));render()}
 function xpNeed(){return data.level*100}
 function render(){ $('playerName').textContent=data.character+' '+data.name;$('levelText').textContent='LV. '+data.level;$('xpText').textContent=data.xp+' / '+xpNeed()+' XP';$('xpBar').style.width=(data.xp/xpNeed()*100)+'%';$('coins').textContent=data.coins;$('wins').textContent=data.wins;$('played').textContent=data.played;$('totalXp').textContent=data.totalXp}
-function reward(xp,coins)function reward(xp,coins){data.xp+=xp;data.totalXp+=xp;data.coins+=coins;data.wins++;while(data.xp>=xpNeed()){data.xp-=xpNeed();data.level++;alert('🎉 LEVEL UP! Sekarang level '+data.level+'!')}save()}
+function reward(xp,coins){data.xp+=xp;data.totalXp+=xp;data.coins+=coins;data.wins++;while(data.xp>=xpNeed()){data.xp-=xpNeed();data.level++;alert('🎉 LEVEL UP! Sekarang level '+data.level+'!')}save()}
 function finish(won,xp,coins,msg){if(won){$('gameMessage').textContent=msg+' • +'+xp+' XP • +'+coins+' koin';reward(xp,coins)}else{$('gameMessage').textContent=msg;save()}}
 function startGame(name){current=name;$('home').classList.add('hidden');$('board').classList.add('hidden');$('game').classList.remove('hidden');$('gameMessage').textContent='';data.played++;save();clearInterval(snakeTimer);clearInterval(extraTimer);extraTimer=null;
 const titles={guess:'🔢 Tebak Angka',memory:'🃏 Memory Card',snake:'🐍 Pixel Snake',tictactoe:'⭕ Tic Tac Toe',dungeon:'⚔️ Mini Dungeon',breakout:'🧱 Brick Breaker',mole:'🔨 Whack-a-Mole',rps:'✊ Batu Gunting Kertas',quiz:'🧠 Quiz Master',adventure:'🏃 Opan Super Adventure'};$('gameTitle').textContent=titles[name];
